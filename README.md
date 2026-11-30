@@ -7,7 +7,7 @@ It shells out to ffmpeg, so install that first (`apt install ffmpeg` / `brew ins
 ## Install
 
 ```sh
-pip install audforge
+pip install git+https://github.com/Alfredo-ctrl/audforge.git
 ```
 
 ## Use it from the terminal
@@ -51,11 +51,23 @@ audforge transcribe -i interview.mp3 --model tiny --language es
 
 ## How an agent uses it
 
-You turn the user's words into ops. `audforge ops` lists every operation with its parameters and valid ranges, so there is nothing to guess. The usual requests:
+You turn the user's words into ops. `audforge ops` lists every operation with its parameters and valid ranges, so there is nothing to guess.
 
-- "cut the first 5 seconds and make it mono" -> trim, mono
-- "this podcast is too quiet and uneven" -> normalize
-- "turn this into a 16kHz wav for my model" -> convert, resample
+A real example: a 12-minute voice memo of a class, quiet, with dead air at the start. Clean it up and turn it into a 16 kHz wav a speech model can read:
+
+```sh
+audforge edit -i clase.m4a -o clase-16k.wav --ops '[
+  {"op": "silence_trim"},
+  {"op": "normalize", "target_lufs": -16},
+  {"op": "convert", "format": "wav"},
+  {"op": "resample", "rate": 16000}
+]'
+
+# then transcribe it locally
+audforge transcribe -i clase-16k.wav --model tiny --language es
+```
+
+Same shape as the usual requests — "cut the first 5 seconds and make it mono" -> trim, mono; "this podcast is too quiet and uneven" -> normalize; "turn this into a 16kHz wav for my model" -> convert, resample.
 
 Missing an op? CONTRIBUTING.md explains how to add one — same shape as the rest, with a test on the fixture audio.
 
